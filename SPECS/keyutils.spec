@@ -9,13 +9,18 @@
 Summary: Linux Key Management Utilities
 Name: keyutils
 Version: %{version}
-Release: 6%{?buildid}%{?dist}
+Release: 9%{?buildid}%{?dist}
 License: GPLv2+ and LGPLv2+
 Group: System Environment/Base
 ExclusiveOS: Linux
 Url: http://people.redhat.com/~dhowells/keyutils/
 
 Source0: http://people.redhat.com/~dhowells/keyutils/keyutils-%{version}.tar.bz2
+Patch1: test-endianness-check.patch
+Patch2: test-rhel8.patch
+Patch3: afs-srv.patch
+Patch4: ttl.patch
+Patch5: fix-ci-strcat.patch
 
 BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 BuildRequires: glibc-kernheaders >= 2.4-9.1.92
@@ -44,6 +49,11 @@ This package provides headers and libraries for building key utilities.
 
 %prep
 %setup -q
+%patch1 -p1
+%patch2 -p1
+%patch3 -p1
+%patch4 -p1
+%patch5 -p1
 
 %define datadir %{_datarootdir}/keyutils
 
@@ -102,6 +112,15 @@ make \
 %{_mandir}/man3/*
 
 %changelog
+* Wed Jun 16 2021 David Howells <dhowells@redhat.com> - 1.5.10-9
+- Fix potential strcat overflow found by Coverity in CI test (#1661674).
+
+* Thu Jun 3 2021 David Howells <dhowells@redhat.com> - 1.5.10-8
+- Fix TTL handling on DNS lookups (#1661674).
+
+* Thu Apr 18 2019 David Howells <dhowells@redhat.com> - 1.5.10-7
+- Fix testsuite for rhel-8 (#1681963).
+
 * Fri Feb 09 2018 Igor Gnatenko <ignatenkobrain@fedoraproject.org> - 1.5.10-6
 - Escape macros in %%changelog
 
